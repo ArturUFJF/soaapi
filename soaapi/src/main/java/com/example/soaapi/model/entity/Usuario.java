@@ -1,13 +1,12 @@
 package com.example.soaapi.model.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
+import com.example.soaapi.model.enums.Role;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.UUID;
-
+@Inheritance(strategy = InheritanceType.JOINED)
 @Entity
 @Data
 @NoArgsConstructor
@@ -15,14 +14,14 @@ import java.util.UUID;
 
 public class Usuario {
     @Id
-    private UUID id;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
     private String nome;
     private String email;
     private String senhaHash;
     private String cpf;
-    private String tipo;
 
-    public void login(String email, String nome){};
-
+    @Enumerated(EnumType.STRING)
+    private Role tipo;
 }

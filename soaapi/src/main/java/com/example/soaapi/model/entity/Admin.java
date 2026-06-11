@@ -1,9 +1,15 @@
 package com.example.soaapi.model.entity;
 
-public class Admin {
-    public Universidade cadastrarUniversidade(Universidade novaUniversidade){
-        return novaUniversidade;
-    }
+import jakarta.persistence.Entity;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
 
-    public void moderarContratante(Contratante contratanteAtualizado){}
+@EqualsAndHashCode(callSuper = true)
+@NoArgsConstructor
+@Entity
+@Data
+
+public class Admin extends Usuario{
 }
+

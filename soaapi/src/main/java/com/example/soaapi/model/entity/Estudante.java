@@ -1,23 +1,34 @@
 package com.example.soaapi.model.entity;
 
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+
 import java.util.List;
 
-public class Estudante {
+@EqualsAndHashCode(callSuper = true)
+@Entity
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+
+public class Estudante extends Usuario{
     private String matricula;
     private String curso;
     private int periodo;
-    private List<String> competencias;
     private String linkLattes;
     private String linkGitHub;
 
-    public void atualizarPerfil(Estudante estudanteAtualizado){
-        this.matricula = estudanteAtualizado.matricula;
-        this.periodo = estudanteAtualizado.periodo;
-        this.curso = estudanteAtualizado.curso;
-        this.competencias = estudanteAtualizado.competencias;
-    }
-    public Candidatura candidatar(Vaga vaga){
-        return new Candidatura();
-    };
-    public void retirarCandidatura(Vaga vaga){};
+    @ManyToOne
+    private Universidade universidade;
+
+    @ManyToMany
+    @JoinTable(
+            name = "estudante_competencia", // Nome da tabela intermediária
+            joinColumns = @JoinColumn(name = "estudante_id"),
+            inverseJoinColumns = @JoinColumn(name = "competencia_id")
+    )
+    private List<Competencia> competencias;
 }

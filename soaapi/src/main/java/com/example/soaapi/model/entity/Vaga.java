@@ -1,14 +1,15 @@
 package com.example.soaapi.model.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
+import com.example.soaapi.model.enums.StatusVaga;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
-import javax.swing.text.DateFormatter;
-import java.util.UUID;
-
+@Inheritance(strategy = InheritanceType.JOINED)
 @Entity
 @Data
 @NoArgsConstructor
@@ -16,22 +17,25 @@ import java.util.UUID;
 
 public class Vaga {
     @Id
-    private UUID id;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
     private String titulo;
     private String descricao;
     private String requisitos;
-    private String dataPublicacao;
-    private String dataLimite;
-    private String remuneracao;
-    private boolean statusVaga;
+    private BigDecimal remuneracao;
 
-    public void editarVaga(Vaga vagaAtualizada){
-        this.titulo = vagaAtualizada.titulo;
-        this.descricao = vagaAtualizada.descricao;
-        this.requisitos = vagaAtualizada.requisitos;
-        this.dataLimite = vagaAtualizada.dataLimite;
-        this.remuneracao = vagaAtualizada.remuneracao;
-        this.statusVaga = vagaAtualizada.statusVaga;;
-    }
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy HH:mm:ss")
+    private LocalDateTime dataPublicacao;
+
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy HH:mm:ss")
+    private LocalDateTime dataLimite;
+
+
+    @Enumerated(EnumType.STRING)
+    private StatusVaga statusVaga;
+
+    @ManyToOne
+    private Categoria categoria;
 }
+
