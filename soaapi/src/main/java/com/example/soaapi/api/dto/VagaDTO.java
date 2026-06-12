@@ -2,12 +2,14 @@ package com.example.soaapi.api.dto;
 
 import com.example.soaapi.model.entity.Vaga;
 import com.example.soaapi.model.enums.StatusVaga;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.modelmapper.ModelMapper;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 @Data
 @NoArgsConstructor
@@ -19,8 +21,13 @@ public class VagaDTO {
     private String descricao;
     private String requisitos;
     private BigDecimal remuneracao;
-    private String dataPublicacao;
-    private String dataLimite;
+
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy HH:mm:ss")
+    private LocalDateTime dataPublicacao;
+
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy HH:mm:ss")
+    private LocalDateTime dataLimite;
+
     private StatusVaga statusVaga;
     private Long idCategoria;
 

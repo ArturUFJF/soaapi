@@ -18,7 +18,7 @@ public class DocenteDTO {
     private String cpf;
     private Role tipo;
 
-    private Long idUniversidade;
+    private Long UniversidadeId;
 
     public static DocenteDTO create(Docente docente) {
         ModelMapper modelMapper = new ModelMapper();
