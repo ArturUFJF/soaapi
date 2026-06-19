@@ -2,6 +2,8 @@ package com.example.soaapi.service;
 
 import com.example.soaapi.exception.RegraNegocioException;
 import com.example.soaapi.model.entity.Vaga;
+import com.example.soaapi.model.enums.StatusVaga;
+import com.example.soaapi.model.repository.CandidaturaRepository;
 import com.example.soaapi.model.repository.VagaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,9 +16,11 @@ import java.util.Optional;
 public class VagaService {
 
     private VagaRepository repository;
+    private CandidaturaRepository candidaturaRepository;
 
-    public VagaService(VagaRepository repository) {
+    public VagaService(VagaRepository repository, CandidaturaRepository candidaturaRepository) {
         this.repository = repository;
+        this.candidaturaRepository = candidaturaRepository;
     }
 
     public List<Vaga> getVagas() {
@@ -27,16 +31,27 @@ public class VagaService {
         return repository.findById(id);
     }
 
+    // RF13 e RF14: feed do estudante (só vagas ABERTAS da universidade dele) com filtros opcionais
+    public List<Vaga> buscarFeedEstudante(Long universidadeId, String titulo, Long categoriaId) {
+        return repository.buscarFeedEstudante(universidadeId, titulo, categoriaId);
+    }
+
     @Transactional
     public Vaga salvar(Vaga vaga) {
         validar(vaga);
         return repository.save(vaga);
     }
 
+    // RF11: exclusão de vaga. Se a vaga já tem candidatura, não apaga: marca como INATIVA.
     @Transactional
     public void excluir(Vaga vaga) {
         Objects.requireNonNull(vaga.getId());
-        repository.delete(vaga);
+        if (candidaturaRepository.countByVagaId(vaga.getId()) > 0) {
+            vaga.setStatusVaga(StatusVaga.INATIVA);
+            repository.save(vaga);
+        } else {
+            repository.delete(vaga);
+        }
     }
 
     public void validar(Vaga vaga) {

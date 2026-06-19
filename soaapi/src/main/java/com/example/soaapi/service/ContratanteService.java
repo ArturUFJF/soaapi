@@ -2,6 +2,7 @@ package com.example.soaapi.service;
 
 import com.example.soaapi.exception.RegraNegocioException;
 import com.example.soaapi.model.entity.Contratante;
+import com.example.soaapi.model.enums.StatusContratante;
 import com.example.soaapi.model.repository.ContratanteRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,9 +28,28 @@ public class ContratanteService {
         return repository.findById(id);
     }
 
+    // RF05: Admin lista os contratantes por status
+    public List<Contratante> getContratantesByStatus(StatusContratante status) {
+        return repository.findByStatusContratante(status);
+    }
+
+    // RF04: cadastro de contratante
     @Transactional
     public Contratante salvar(Contratante contratante) {
         validar(contratante);
+        if (contratante.getId() == null) {
+            contratante.setStatusContratante(StatusContratante.PENDENTE);
+        }
+        return repository.save(contratante);
+    }
+
+    // RF05: Admin muda o status de uma conta para APROVADO ou REJEITADO
+    @Transactional
+    public Contratante moderar(Contratante contratante, StatusContratante novoStatus) {
+        if (novoStatus != StatusContratante.APROVADO && novoStatus != StatusContratante.REJEITADO) {
+            throw new RegraNegocioException("Status de moderação inválido");
+        }
+        contratante.setStatusContratante(novoStatus);
         return repository.save(contratante);
     }
 
