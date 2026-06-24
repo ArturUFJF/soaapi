@@ -26,7 +26,7 @@ public class SecurityConfig {
 
     private final UsuarioService usuarioService;
     private final JwtService jwtService;
-    private final PasswordEncoder passwordEncoder; // Injetado automaticamente pelo PasswordConfig
+    private final PasswordEncoder passwordEncoder;
 
     @Bean
     public JwtAuthFilter jwtFilter() {
@@ -35,11 +35,12 @@ public class SecurityConfig {
 
     @Bean
     public AuthenticationProvider authenticationProvider() {
-        DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider();
-        // Diferente do seu colega, o construtor vazio é o padrão mais seguro no Spring atual.
-        // Setamos o UserDetailsService (seu UsuarioService) e o Encoder separadamente.
-        authProvider.setUserDetailsService(usuarioService);
+        // CORREÇÃO: Passando o usuarioService diretamente no construtor
+        DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider(usuarioService);
+
+        // CORREÇÃO: O método setUserDetailsService foi removido, deixamos apenas a senha
         authProvider.setPasswordEncoder(passwordEncoder);
+
         return authProvider;
     }
 
@@ -70,7 +71,7 @@ public class SecurityConfig {
                         // Rotas exclusivas de Administradores
                         .requestMatchers("/api/v1/admins/**").hasRole("ADMIN")
 
-                        // Qualquer outra requisição (criar vaga, candidatar-se, etc.) exige estar logado
+                        // Qualquer outra requisição exige estar logado
                         .anyRequest().authenticated()
                 )
                 .authenticationProvider(authenticationProvider())
