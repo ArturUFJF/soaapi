@@ -65,11 +65,14 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/docentes").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/contratantes").permitAll()
 
-                        // RF02 - Listagem de universidades deve ser pública para orientar o cadastro
+                        // RF02 - Listagem de universidades é pública, mas a CRIAÇÃO é só do Admin!
                         .requestMatchers(HttpMethod.GET, "/api/v1/universidades").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/universidades").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/universidades").hasRole("ADMIN_GERAL")
 
                         // Rotas exclusivas de Administradores
-                        .requestMatchers("/api/v1/admins/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/admins").hasRole("ADMIN_GERAL") //temporário
+                        .requestMatchers("/api/v1/admins/**").hasRole("ADMIN_GERAL")
 
                         // Qualquer outra requisição exige estar logado
                         .anyRequest().authenticated()
