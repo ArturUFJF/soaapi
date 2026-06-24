@@ -24,5 +24,5 @@ public class VagaMercado extends Vaga{
             joinColumns = @JoinColumn(name = "vaga_mercado_id"),
             inverseJoinColumns = @JoinColumn(name = "universidade_id")
     )
-    private List<Universidade> universidadesAlvo; // Olha o nome exato aqui!
+    private List<Universidade> universidadesAlvo;
 }

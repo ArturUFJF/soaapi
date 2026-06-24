@@ -21,8 +21,8 @@ public class CandidaturaDTO {
     private StatusCandidatura statusCandidatura;
     private String curriculo;
 
-    private Long EstudanteId;
-    private Long VagaId;
+    private Long idEstudante;
+    private Long idVaga;
 
     public static CandidaturaDTO create(Candidatura candidatura) {
         ModelMapper modelMapper = new ModelMapper();

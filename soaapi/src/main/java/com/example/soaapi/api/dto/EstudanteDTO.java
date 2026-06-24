@@ -22,6 +22,10 @@ public class EstudanteDTO {
     private String cpf;
     private Role tipo;
 
+    // Atributos de senha necessários para o cadastro
+    private String senha;
+    private String senhaRepeticao;
+
     private String matricula;
     private String curso;
     private int periodo;
@@ -42,6 +46,10 @@ public class EstudanteDTO {
             }
         }
         dto.idCompetencias = ids;
+
+        // Por segurança, as senhas nunca devem ser devolvidas para o front-end
+        dto.setSenha(null);
+        dto.setSenhaRepeticao(null);
 
         return dto;
     }

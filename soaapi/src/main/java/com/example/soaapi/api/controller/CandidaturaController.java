@@ -1,0 +1,85 @@
+package com.example.soaapi.api.controller;
+
+import com.example.soaapi.api.dto.CandidaturaDTO;
+import com.example.soaapi.exception.RegraNegocioException;
+import com.example.soaapi.model.entity.Candidatura;
+import com.example.soaapi.model.entity.Estudante;
+import com.example.soaapi.model.entity.Vaga;
+import com.example.soaapi.service.CandidaturaService;
+import com.example.soaapi.service.EstudanteService;
+import com.example.soaapi.service.VagaService;
+import lombok.RequiredArgsConstructor;
+import org.modelmapper.ModelMapper;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+@RestController
+@RequestMapping("/api/v1/candidaturas")
+@RequiredArgsConstructor
+@CrossOrigin
+public class CandidaturaController {
+
+    private final CandidaturaService service;
+    private final EstudanteService estudanteService;
+    private final VagaService vagaService;
+
+    @GetMapping()
+    public ResponseEntity get() {
+        List<Candidatura> candidaturas = service.getCandidaturas();
+        return ResponseEntity.ok(candidaturas.stream().map(CandidaturaDTO::create).collect(Collectors.toList()));
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity get(@PathVariable("id") Long id) {
+        Optional<Candidatura> candidatura = service.getCandidaturaById(id);
+        if (!candidatura.isPresent()) {
+            return new ResponseEntity("Candidatura não encontrada", HttpStatus.NOT_FOUND);
+        }
+        return ResponseEntity.ok(candidatura.map(CandidaturaDTO::create));
+    }
+
+    @PostMapping()
+    public ResponseEntity post(@RequestBody CandidaturaDTO dto) {
+        try {
+            Candidatura candidatura = converter(dto);
+            candidatura = service.salvar(candidatura);
+            return new ResponseEntity(candidatura, HttpStatus.CREATED);
+        } catch (RegraNegocioException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    @DeleteMapping("{id}")
+    public ResponseEntity retirar(@PathVariable("id") Long id) {
+        Optional<Candidatura> candidatura = service.getCandidaturaById(id);
+        if (!candidatura.isPresent()) {
+            return new ResponseEntity("Candidatura não encontrada", HttpStatus.NOT_FOUND);
+        }
+        try {
+            service.retirar(candidatura.get());
+            return new ResponseEntity(HttpStatus.NO_CONTENT);
+        } catch (RegraNegocioException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    public Candidatura converter(CandidaturaDTO dto) {
+        ModelMapper modelMapper = new ModelMapper();
+        Candidatura candidatura = modelMapper.map(dto, Candidatura.class);
+
+        if (dto.getIdEstudante() != null) {
+            Optional<Estudante> estudante = estudanteService.getEstudanteById(dto.getIdEstudante());
+            estudante.ifPresent(candidatura::setEstudante);
+        }
+        if (dto.getIdVaga() != null) {
+            Optional<Vaga> vaga = vagaService.getVagaById(dto.getIdVaga());
+            vaga.ifPresent(candidatura::setVaga);
+        }
+        return candidatura;
+    }
+}

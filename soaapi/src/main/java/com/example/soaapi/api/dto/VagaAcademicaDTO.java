@@ -29,7 +29,7 @@ public class VagaAcademicaDTO {
     private LocalDateTime dataLimite;
 
     private StatusVaga statusVaga;
-    private Long CategoriaId;
+    private Long idCategoria;
 
     private Long idDocente;
 

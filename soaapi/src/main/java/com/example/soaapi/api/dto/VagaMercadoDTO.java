@@ -10,6 +10,7 @@ import org.modelmapper.ModelMapper;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
 @NoArgsConstructor
@@ -17,6 +18,7 @@ import java.time.LocalDateTime;
 public class VagaMercadoDTO {
 
     private Long id;
+    private List<Long> idUniversidadesAlvo;
     private String titulo;
     private String descricao;
     private String requisitos;

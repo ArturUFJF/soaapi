@@ -16,9 +16,11 @@ public class DocenteDTO {
     private String nome;
     private String email;
     private String cpf;
+    private String senha;
+    private String senhaRepeticao;
     private Role tipo;
 
-    private Long UniversidadeId;
+    private Long idUniversidade;
 
     public static DocenteDTO create(Docente docente) {
         ModelMapper modelMapper = new ModelMapper();

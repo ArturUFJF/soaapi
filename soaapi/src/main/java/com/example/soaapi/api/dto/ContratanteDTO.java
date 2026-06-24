@@ -30,6 +30,8 @@ public class ContratanteDTO {
     private String estadoUF;
     private String logradouro;
     private String numero;
+    private String senha;
+    private String senhaRepeticao;
 
     public static ContratanteDTO create(Contratante contratante) {
         ModelMapper modelMapper = new ModelMapper();
