@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -23,6 +24,7 @@ public class AdminController {
 
     // Substituímos o AdminService pelo UsuarioService
     private final UsuarioService service;
+    private final PasswordEncoder passwordEncoder; // Injetado para criptografar a senha!
 
     @GetMapping()
     public ResponseEntity get() {
@@ -51,7 +53,19 @@ public class AdminController {
     @PostMapping()
     public ResponseEntity post(@RequestBody AdminDTO dto) {
         try {
+            // Validação de senha
+            if (dto.getSenha() == null || dto.getSenha().trim().equals("") ||
+                    dto.getSenhaRepeticao() == null || dto.getSenhaRepeticao().trim().equals("")) {
+                return ResponseEntity.badRequest().body("Senha inválida");
+            }
+            if (!dto.getSenha().equals(dto.getSenhaRepeticao())) {
+                return ResponseEntity.badRequest().body("As senhas não conferem");
+            }
+
             Admin admin = converter(dto);
+            // Salva a senha já criptografada pelo BCrypt
+            admin.setSenha(passwordEncoder.encode(dto.getSenha()));
+
             // O UsuarioService aceita o Admin normalmente por herança
             Usuario salvo = service.salvar(admin);
             return new ResponseEntity(salvo, HttpStatus.CREATED);
@@ -72,6 +86,18 @@ public class AdminController {
         try {
             Admin admin = converter(dto);
             admin.setId(id);
+
+            // Se o usuário mandou uma nova senha, criptografa e atualiza
+            if (dto.getSenha() != null && !dto.getSenha().trim().isEmpty()) {
+                if (!dto.getSenha().equals(dto.getSenhaRepeticao())) {
+                    return ResponseEntity.badRequest().body("As senhas não conferem");
+                }
+                admin.setSenha(passwordEncoder.encode(dto.getSenha()));
+            } else {
+                // Se não mandou, recuperamos a senha antiga do banco para não sobrescrever com nulo
+                admin.setSenha(existente.get().getSenha());
+            }
+
             Usuario salvo = service.salvar(admin);
             return ResponseEntity.ok(salvo);
         } catch (RegraNegocioException e) {

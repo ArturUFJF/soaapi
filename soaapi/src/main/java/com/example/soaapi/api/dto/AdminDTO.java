@@ -17,6 +17,8 @@ public class AdminDTO {
     private String email;
     private String cpf;
     private Role tipo;
+    private String senha;
+    private String senhaRepeticao;
 
     public static AdminDTO create(Admin admin) {
         ModelMapper modelMapper = new ModelMapper();
