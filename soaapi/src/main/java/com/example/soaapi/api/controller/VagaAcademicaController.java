@@ -13,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -25,7 +26,6 @@ import java.util.stream.Collectors;
 @CrossOrigin
 public class VagaAcademicaController {
 
-    // Substituímos o VagaAcademicaService pelo VagaService base
     private final VagaService service;
     private final DocenteService docenteService;
     private final CategoriaService categoriaService;
@@ -66,17 +66,32 @@ public class VagaAcademicaController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Object> atualizar(@PathVariable Long id, @RequestBody VagaAcademicaDTO dto) {
+    public ResponseEntity<Object> atualizar(
+            @PathVariable Long id,
+            @RequestBody VagaAcademicaDTO dto,
+            Authentication authentication
+    ) {
         Optional<Vaga> vagaExistente = service.getVagaById(id);
 
-        // Proteção para não atualizar outro tipo de vaga aqui
         if (vagaExistente.isEmpty() || !(vagaExistente.get() instanceof VagaAcademica)) {
             return new ResponseEntity<>("Vaga não encontrada", HttpStatus.NOT_FOUND);
+        }
+
+        VagaAcademica vagaBanco = (VagaAcademica) vagaExistente.get();
+        String emailLogado = authentication.getName();
+        boolean isAdmin = authentication.getAuthorities().stream()
+                .anyMatch(role -> role.getAuthority().equals("ROLE_ADMIN_GERAL"));
+
+        if (!vagaBanco.getDocente().getEmail().equals(emailLogado) && !isAdmin) {
+            return new ResponseEntity<>("Você só pode editar as suas próprias vagas.", HttpStatus.FORBIDDEN);
         }
 
         try {
             VagaAcademica vaga = converter(dto);
             vaga.setId(id);
+            // TRAVA DE SEGURANÇA
+            vaga.setDocente(vagaBanco.getDocente());
+
             Vaga salva = service.salvar(vaga);
             return ResponseEntity.ok(salva);
         } catch (RegraNegocioException e) {
@@ -85,14 +100,24 @@ public class VagaAcademicaController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Object> excluir(@PathVariable Long id) {
-        Optional<Vaga> vaga = service.getVagaById(id);
+    public ResponseEntity<Object> excluir(@PathVariable Long id, Authentication authentication) {
+        Optional<Vaga> vagaExistente = service.getVagaById(id);
 
-        if (vaga.isEmpty() || !(vaga.get() instanceof VagaAcademica)) {
+        if (vagaExistente.isEmpty() || !(vagaExistente.get() instanceof VagaAcademica)) {
             return new ResponseEntity<>("Vaga não encontrada", HttpStatus.NOT_FOUND);
         }
+
+        VagaAcademica vagaBanco = (VagaAcademica) vagaExistente.get();
+        String emailLogado = authentication.getName();
+        boolean isAdmin = authentication.getAuthorities().stream()
+                .anyMatch(role -> role.getAuthority().equals("ROLE_ADMIN_GERAL"));
+
+        if (!vagaBanco.getDocente().getEmail().equals(emailLogado) && !isAdmin) {
+            return new ResponseEntity<>("Você só pode excluir as suas próprias vagas.", HttpStatus.FORBIDDEN);
+        }
+
         try {
-            service.excluir(vaga.get());
+            service.excluir(vagaBanco);
             return new ResponseEntity<>(HttpStatus.NO_CONTENT);
         } catch (RegraNegocioException e) {
             return ResponseEntity.badRequest().body(e.getMessage());

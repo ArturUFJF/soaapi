@@ -35,18 +35,4 @@ public class VagaController {
         }
         return ResponseEntity.ok(vaga.map(VagaDTO::create));
     }
-
-    @DeleteMapping("{id}")
-    public ResponseEntity excluir(@PathVariable("id") Long id) {
-        Optional<Vaga> vaga = service.getVagaById(id);
-        if (!vaga.isPresent()) {
-            return new ResponseEntity("Vaga não encontrada", HttpStatus.NOT_FOUND);
-        }
-        try {
-            service.excluir(vaga.get());
-            return new ResponseEntity(HttpStatus.NO_CONTENT);
-        } catch (RegraNegocioException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
-    }
 }

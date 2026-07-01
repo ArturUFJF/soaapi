@@ -17,7 +17,7 @@ import java.util.List;
 public class Estudante extends Usuario{
     private String matricula;
     private String curso;
-    private int periodo;
+    private Integer periodo;
     private String linkLattes;
     private String linkGitHub;
 

@@ -123,6 +123,8 @@ public class AdminController {
 
     public Admin converter(AdminDTO dto) {
         ModelMapper modelMapper = new ModelMapper();
-        return modelMapper.map(dto, Admin.class);
+        Admin admin = modelMapper.map(dto, Admin.class);
+        admin.setTipo(com.example.soaapi.model.enums.Role.ADMIN_GERAL);
+        return admin;
     }
 }

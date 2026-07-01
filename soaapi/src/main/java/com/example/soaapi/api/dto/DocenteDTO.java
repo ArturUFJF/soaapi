@@ -20,8 +20,6 @@ public class DocenteDTO {
     private String senhaRepeticao;
     private Role tipo;
 
-    private Long idUniversidade;
-
     public static DocenteDTO create(Docente docente) {
         ModelMapper modelMapper = new ModelMapper();
         return modelMapper.map(docente, DocenteDTO.class);

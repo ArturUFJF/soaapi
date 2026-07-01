@@ -41,15 +41,12 @@ public class UsuarioController {
     @PostMapping("/auth")
     public TokenDTO autenticar(@RequestBody CredenciaisDTO credenciais) {
         try {
-            // 1. Correção do Builder: instanciando o objeto de forma tradicional
             Usuario usuario = new Usuario();
             usuario.setEmail(credenciais.getEmail());
             usuario.setSenha(credenciais.getSenha());
 
-            // 2. Correção do Void: chamamos o método direto, sem variável
             service.autenticar(usuario);
-
-            // Se o código chegou nesta linha sem dar erro, a senha está correta!
+            
             String token = jwtService.gerarToken(usuario);
             return new TokenDTO(usuario.getEmail(), token);
 

@@ -12,10 +12,11 @@ import org.modelmapper.ModelMapper;
 public class CategoriaDTO {
 
     private Long id;
+    private String nome;
     private String descricao;
+    private String sigla;
     private Integer cargaHorariaMinima;
     private Integer cargaHorariaMaxima;
-    private Integer quantidadeMinimaCategoria;
 
     public static CategoriaDTO create(Categoria categoria) {
         ModelMapper modelMapper = new ModelMapper();

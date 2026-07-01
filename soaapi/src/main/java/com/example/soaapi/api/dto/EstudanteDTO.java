@@ -28,11 +28,10 @@ public class EstudanteDTO {
 
     private String matricula;
     private String curso;
-    private int periodo;
+    private Integer periodo;
     private String linkLattes;
     private String linkGitHub;
 
-    private Long idUniversidade;
     private List<Long> idCompetencias;
 
     public static EstudanteDTO create(Estudante estudante) {

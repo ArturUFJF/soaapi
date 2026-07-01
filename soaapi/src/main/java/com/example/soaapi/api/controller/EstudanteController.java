@@ -12,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
@@ -49,7 +50,7 @@ public class EstudanteController {
     @PostMapping()
     public ResponseEntity post(@RequestBody EstudanteDTO dto) {
         try {
-            // Requer as propriedades de senha que sugeri adicionar no DTO
+            // Validação de preenchimento das senhas
             if (dto.getSenha() == null || dto.getSenha().trim().equals("") ||
                     dto.getSenhaRepeticao() == null || dto.getSenhaRepeticao().trim().equals("")) {
                 return ResponseEntity.badRequest().body("Senha inválida");
@@ -67,13 +68,43 @@ public class EstudanteController {
     }
 
     @PutMapping("{id}")
-    public ResponseEntity atualizar(@PathVariable("id") Long id, @RequestBody EstudanteDTO dto) {
-        if (!service.getEstudanteById(id).isPresent()) {
+    public ResponseEntity atualizar(
+            @PathVariable("id") Long id,
+            @RequestBody EstudanteDTO dto,
+            Authentication authentication // Injeção do usuário logado
+    ) {
+        Optional<Estudante> existente = service.getEstudanteById(id);
+        if (existente.isEmpty()) {
             return new ResponseEntity("Estudante não encontrado", HttpStatus.NOT_FOUND);
         }
+
+        Estudante estudanteBanco = existente.get();
+        String emailLogado = authentication.getName();
+        boolean isAdmin = authentication.getAuthorities().stream()
+                .anyMatch(role -> role.getAuthority().equals("ROLE_ADMIN_GERAL"));
+
+        // 1. TRAVA DE AUTORIA: Só o próprio aluno ou o Admin podem alterar os dados
+        if (!estudanteBanco.getEmail().equals(emailLogado) && !isAdmin) {
+            return new ResponseEntity("Você só pode editar o seu próprio perfil.", HttpStatus.FORBIDDEN);
+        }
+
         try {
             Estudante estudante = converter(dto);
             estudante.setId(id);
+
+            // 2. PROTEÇÃO DE E-MAIL: Impede que o usuário mude o email e quebre o próprio login
+            estudante.setEmail(estudanteBanco.getEmail());
+
+            // 3. CORREÇÃO DO BUG DA SENHA FALTANDO
+            if (dto.getSenha() != null && !dto.getSenha().trim().isEmpty()) {
+                if (!dto.getSenha().equals(dto.getSenhaRepeticao())) {
+                    return ResponseEntity.badRequest().body("As senhas não conferem");
+                }
+                estudante.setSenha(passwordEncoder.encode(dto.getSenha()));
+            } else {
+                estudante.setSenha(estudanteBanco.getSenha());
+            }
+
             service.salvar(estudante);
             return ResponseEntity.ok(estudante);
         } catch (RegraNegocioException e) {
@@ -82,13 +113,23 @@ public class EstudanteController {
     }
 
     @DeleteMapping("{id}")
-    public ResponseEntity excluir(@PathVariable("id") Long id) {
+    public ResponseEntity excluir(@PathVariable("id") Long id, Authentication authentication) {
         Optional<Estudante> estudante = service.getEstudanteById(id);
-        if (!estudante.isPresent()) {
+        if (estudante.isEmpty()) {
             return new ResponseEntity("Estudante não encontrado", HttpStatus.NOT_FOUND);
         }
+
+        Estudante estudanteBanco = estudante.get();
+        String emailLogado = authentication.getName();
+        boolean isAdmin = authentication.getAuthorities().stream()
+                .anyMatch(role -> role.getAuthority().equals("ROLE_ADMIN_GERAL"));
+
+        if (!estudanteBanco.getEmail().equals(emailLogado) && !isAdmin) {
+            return new ResponseEntity("Você só pode excluir o seu próprio perfil.", HttpStatus.FORBIDDEN);
+        }
+
         try {
-            service.excluir(estudante.get());
+            service.excluir(estudanteBanco);
             return new ResponseEntity(HttpStatus.NO_CONTENT);
         } catch (RegraNegocioException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
@@ -98,11 +139,7 @@ public class EstudanteController {
     public Estudante converter(EstudanteDTO dto) {
         ModelMapper modelMapper = new ModelMapper();
         Estudante estudante = modelMapper.map(dto, Estudante.class);
-
-        if (dto.getIdUniversidade() != null) {
-            Optional<Universidade> universidade = universidadeService.getUniversidadeById(dto.getIdUniversidade());
-            universidade.ifPresent(estudante::setUniversidade);
-        }
+        estudante.setTipo(com.example.soaapi.model.enums.Role.ESTUDANTE);
 
         if (dto.getIdCompetencias() != null && !dto.getIdCompetencias().isEmpty()) {
             List<Competencia> competencias = new ArrayList<>();

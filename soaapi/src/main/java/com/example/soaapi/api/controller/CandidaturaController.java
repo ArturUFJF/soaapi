@@ -12,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -44,9 +45,25 @@ public class CandidaturaController {
     }
 
     @PostMapping()
-    public ResponseEntity post(@RequestBody CandidaturaDTO dto) {
+    public ResponseEntity post(@RequestBody CandidaturaDTO dto, Authentication authentication) {
         try {
             Candidatura candidatura = converter(dto);
+
+            // Se o estudante não foi encontrado pelo ID que veio no JSON, barra antes de dar erro nulo
+            if (candidatura.getEstudante() == null) {
+                return ResponseEntity.badRequest().body("Estudante inválido ou não informado.");
+            }
+
+            // 1. TRAVA DE IDENTIDADE: Pega quem está logado
+            String emailLogado = authentication.getName();
+            boolean isAdmin = authentication.getAuthorities().stream()
+                    .anyMatch(role -> role.getAuthority().equals("ROLE_ADMIN_GERAL"));
+
+            // 2. BLOQUEIO FANTASMA: Se o e-mail logado não for o mesmo do estudante da candidatura (e não for admin)
+            if (!candidatura.getEstudante().getEmail().equals(emailLogado) && !isAdmin) {
+                return new ResponseEntity("Operação negada: Você só pode se candidatar para si mesmo.", HttpStatus.FORBIDDEN);
+            }
+
             candidatura = service.salvar(candidatura);
             return new ResponseEntity(candidatura, HttpStatus.CREATED);
         } catch (RegraNegocioException e) {
@@ -55,13 +72,25 @@ public class CandidaturaController {
     }
 
     @DeleteMapping("{id}")
-    public ResponseEntity retirar(@PathVariable("id") Long id) {
+    public ResponseEntity retirar(@PathVariable("id") Long id, Authentication authentication) {
         Optional<Candidatura> candidatura = service.getCandidaturaById(id);
+
         if (!candidatura.isPresent()) {
             return new ResponseEntity("Candidatura não encontrada", HttpStatus.NOT_FOUND);
         }
+
+        Candidatura candidaturaBanco = candidatura.get();
+        String emailLogado = authentication.getName();
+        boolean isAdmin = authentication.getAuthorities().stream()
+                .anyMatch(role -> role.getAuthority().equals("ROLE_ADMIN_GERAL"));
+
+        // Bloqueia se o estudante que está tentando deletar não for o dono da candidatura (nem admin)
+        if (!candidaturaBanco.getEstudante().getEmail().equals(emailLogado) && !isAdmin) {
+            return new ResponseEntity("Você só pode cancelar suas próprias candidaturas.", HttpStatus.FORBIDDEN);
+        }
+
         try {
-            service.retirar(candidatura.get());
+            service.retirar(candidaturaBanco);
             return new ResponseEntity(HttpStatus.NO_CONTENT);
         } catch (RegraNegocioException e) {
             return ResponseEntity.badRequest().body(e.getMessage());

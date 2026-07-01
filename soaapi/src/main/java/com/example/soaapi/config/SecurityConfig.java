@@ -40,10 +40,8 @@ public class SecurityConfig {
 
     @Bean
     public AuthenticationProvider authenticationProvider() {
-        // CORREÇÃO: Passando o usuarioService diretamente no construtor
         DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider(usuarioService);
 
-        // CORREÇÃO: O método setUserDetailsService foi removido, deixamos apenas a senha
         authProvider.setPasswordEncoder(passwordEncoder);
 
         return authProvider;
@@ -86,12 +84,40 @@ public class SecurityConfig {
 
                         // RF02 - Listagem de universidades é pública, mas a CRIAÇÃO é só do Admin!
                         .requestMatchers(HttpMethod.GET, "/api/v1/universidades").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/v1/universidades").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/universidades").hasRole("ADMIN_GERAL")
 
                         // Rotas exclusivas de Administradores
-                        .requestMatchers(HttpMethod.POST, "/api/v1/admins").hasRole("ADMIN_GERAL") //temporário
+                        .requestMatchers(HttpMethod.POST, "/api/v1/admins").hasRole("ADMIN_GERAL")
                         .requestMatchers("/api/v1/admins/**").hasRole("ADMIN_GERAL")
+
+                        // Vagas de Mercado: Contratantes ou Admin Geral
+                        .requestMatchers(HttpMethod.POST, "/api/v1/vagas-mercado").hasAnyRole("CONTRATANTE", "ADMIN_GERAL")
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/vagas-mercado/**").hasAnyRole("CONTRATANTE", "ADMIN_GERAL")
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/vagas-mercado/**").hasAnyRole("CONTRATANTE", "ADMIN_GERAL")
+
+                        // Vagas Acadêmicas: Docentes ou Admin Geral
+                        .requestMatchers(HttpMethod.POST, "/api/v1/vagas-academicas").hasAnyRole("DOCENTE", "ADMIN_GERAL")
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/vagas-academicas/**").hasAnyRole("DOCENTE", "ADMIN_GERAL")
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/vagas-academicas/**").hasAnyRole("DOCENTE", "ADMIN_GERAL")
+
+                        // Candidaturas: Estudantes ou Admin Geral
+                        .requestMatchers(HttpMethod.POST, "/api/v1/candidaturas").hasAnyRole("ESTUDANTE", "ADMIN_GERAL")
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/candidaturas/**").hasAnyRole("ESTUDANTE", "ADMIN_GERAL")
+
+                        // Universidades: Apenas Admin cria, edita e exclui
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/universidades/**").hasRole("ADMIN_GERAL")
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/universidades/**").hasRole("ADMIN_GERAL")
+
+                        // Categorias e Competências: Leitura pública, mas modificações apenas pelo Admin
+                        .requestMatchers(HttpMethod.GET, "/api/v1/categorias").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/categorias").hasRole("ADMIN_GERAL")
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/categorias/**").hasRole("ADMIN_GERAL")
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/categorias/**").hasRole("ADMIN_GERAL")
+
+                        .requestMatchers(HttpMethod.GET, "/api/v1/competencias").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/competencias").hasRole("ADMIN_GERAL")
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/competencias/**").hasRole("ADMIN_GERAL")
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/competencias/**").hasRole("ADMIN_GERAL")
 
                         // Qualquer outra requisição exige estar logado
                         .anyRequest().authenticated()

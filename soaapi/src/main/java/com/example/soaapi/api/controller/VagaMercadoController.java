@@ -15,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
@@ -27,8 +28,6 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @CrossOrigin
 public class VagaMercadoController {
-
-    // Substituímos o VagaMercadoService pelo VagaService genérico
     private final VagaService service;
     private final ContratanteService contratanteService;
     private final CategoriaService categoriaService;
@@ -71,17 +70,33 @@ public class VagaMercadoController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Object> atualizar(@PathVariable Long id, @RequestBody VagaMercadoDTO dto) {
+    public ResponseEntity<Object> atualizar(
+            @PathVariable Long id,
+            @RequestBody VagaMercadoDTO dto,
+            Authentication authentication // INJEÇÃO AQUI
+    ) {
         Optional<Vaga> vagaExistente = service.getVagaById(id);
 
-        // Proteção para não permitir atualizar uma vaga acadêmica na rota de vaga de mercado
         if (vagaExistente.isEmpty() || !(vagaExistente.get() instanceof VagaMercado)) {
             return new ResponseEntity<>("Vaga de mercado não encontrada", HttpStatus.NOT_FOUND);
+        }
+
+        VagaMercado vagaBanco = (VagaMercado) vagaExistente.get();
+        String emailLogado = authentication.getName();
+        boolean isAdmin = authentication.getAuthorities().stream()
+                .anyMatch(role -> role.getAuthority().equals("ROLE_ADMIN_GERAL"));
+
+        // Bloqueia se não for o dono nem o admin
+        if (!vagaBanco.getContratante().getEmail().equals(emailLogado) && !isAdmin) {
+            return new ResponseEntity<>("Você só pode editar as suas próprias vagas.", HttpStatus.FORBIDDEN);
         }
 
         try {
             VagaMercado vaga = converter(dto);
             vaga.setId(id);
+            // TRAVA DE SEGURANÇA: Mantém o dono original ignorando o que veio no DTO
+            vaga.setContratante(vagaBanco.getContratante());
+
             Vaga salva = service.salvar(vaga);
             return ResponseEntity.ok(salva);
         } catch (RegraNegocioException e) {
@@ -90,15 +105,24 @@ public class VagaMercadoController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Object> excluir(@PathVariable Long id) {
-        Optional<Vaga> vaga = service.getVagaById(id);
+    public ResponseEntity<Object> excluir(@PathVariable Long id, Authentication authentication) {
+        Optional<Vaga> vagaExistente = service.getVagaById(id);
 
-        if (vaga.isEmpty() || !(vaga.get() instanceof VagaMercado)) {
+        if (vagaExistente.isEmpty() || !(vagaExistente.get() instanceof VagaMercado)) {
             return new ResponseEntity<>("Vaga de mercado não encontrada", HttpStatus.NOT_FOUND);
         }
+
+        VagaMercado vagaBanco = (VagaMercado) vagaExistente.get();
+        String emailLogado = authentication.getName();
+        boolean isAdmin = authentication.getAuthorities().stream()
+                .anyMatch(role -> role.getAuthority().equals("ROLE_ADMIN_GERAL"));
+
+        if (!vagaBanco.getContratante().getEmail().equals(emailLogado) && !isAdmin) {
+            return new ResponseEntity<>("Você só pode excluir as suas próprias vagas.", HttpStatus.FORBIDDEN);
+        }
+
         try {
-            // RF11: Usa a sua lógica de inativar se tiver candidaturas
-            service.excluir(vaga.get());
+            service.excluir(vagaBanco);
             return new ResponseEntity<>(HttpStatus.NO_CONTENT);
         } catch (RegraNegocioException e) {
             return ResponseEntity.badRequest().body(e.getMessage());

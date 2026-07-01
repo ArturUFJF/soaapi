@@ -106,6 +106,8 @@ public class ContratanteController {
 
     public Contratante converter(ContratanteDTO dto) {
         ModelMapper modelMapper = new ModelMapper();
-        return modelMapper.map(dto, Contratante.class);
+        Contratante contratante = modelMapper.map(dto, Contratante.class);
+        contratante.setTipo(com.example.soaapi.model.enums.Role.CONTRATANTE);
+        return contratante;
     }
 }

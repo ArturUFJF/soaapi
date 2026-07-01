@@ -105,6 +105,8 @@ public class DocenteController {
 
     public Docente converter(DocenteDTO dto) {
         ModelMapper modelMapper = new ModelMapper();
-        return modelMapper.map(dto, Docente.class);
+        Docente docente = modelMapper.map(dto, Docente.class);
+        docente.setTipo(com.example.soaapi.model.enums.Role.DOCENTE);
+        return docente;
     }
 }

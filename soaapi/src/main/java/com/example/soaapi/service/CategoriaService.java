@@ -49,8 +49,11 @@ public class CategoriaService {
         if (categoria.getCargaHorariaMaxima() == null || categoria.getCargaHorariaMaxima() == 0) {
             throw new RegraNegocioException("Carga Horária Máxima inválida");
         }
-        if (categoria.getQuantidadeMinimaCategoria() == null || categoria.getQuantidadeMinimaCategoria() == 0) {
-            throw new RegraNegocioException("Quantidade Mínima Categoria inválida");
+        if (categoria.getSigla() == null || categoria.getSigla().trim().equals("")) {
+            throw new RegraNegocioException("Sigla inválida");
+        }
+        if (categoria.getNome() == null || categoria.getNome().trim().equals("")) {
+            throw new RegraNegocioException("Nome inválido");
         }
     }
 }

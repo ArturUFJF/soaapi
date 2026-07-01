@@ -16,8 +16,9 @@ public class Categoria {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    private String nome;
+    private String sigla;
     private String descricao;
     private Integer cargaHorariaMinima;
     private Integer cargaHorariaMaxima;
-    private Integer quantidadeMinimaCategoria;
 }
