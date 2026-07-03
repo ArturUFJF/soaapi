@@ -32,7 +32,7 @@ Uma API RESTful desenvolvida em **Spring Boot 3** e **Java 17** para conectar o 
 
 O detalhamento completo dos requisitos funcionais, requisitos não funcionais e regras de negócio que guiaram o desenvolvimento deste sistema pode ser visualizado no nosso board interativo:
 
-👉 **[Acessar Board de Requisitos no Miro](https://miro.com/welcomeonboard/ZFl3a2IxSnJMTmVwbndHemdKQVhiNWVheGI5Qkw5RDdaSmRDQUgvbVdrVERjU3Y0SGphNXVqdmhUOGJUcUNUemlUZE9Sa3AxaGg1Qk55Nzd2TW13cW9hazVmSndhRU12L3FpU1hnYmxiMkVqS3pTOEppNE8xcDJpSWtjeEtLWkhNakdSWkpBejJWRjJhRnhhb1UwcS9BPT0hdjE=?share_link_id=712372169909)**
+👉 **[Acessar Board de Requisitos no Miro](https://miro.com/app/board/uXjVGuo9GBs=/?share_link_id=13492943579)**
 
 ---
 
