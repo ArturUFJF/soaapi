@@ -1,4 +1,4 @@
-# 🎓 SOAAPI - Sistema de Oferta e Acompanhamento de Estágios
+# 🎓 SOAAPI - Sistema de Oportunidades Acadêmicas
 
 Uma API RESTful desenvolvida em **Spring Boot 3** e **Java 17** para conectar o ecossistema acadêmico ao mercado de trabalho. O sistema gerencia a publicação, visualização e candidatura a vagas de estágio (mercado) e oportunidades de pesquisa (acadêmicas), garantindo segurança e integridade de dados através de um rigoroso controle de acesso por perfis.
 
