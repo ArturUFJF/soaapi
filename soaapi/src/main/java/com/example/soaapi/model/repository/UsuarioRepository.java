@@ -9,7 +9,6 @@ import java.util.Optional;
 @Repository
 public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 
-    // Essencial para o RF06 (Login) e para checar duplicidade no cadastro
     Optional<Usuario> findByEmail(String email);
 
     boolean existsByCpf(String cpf);

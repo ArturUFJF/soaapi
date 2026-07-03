@@ -27,7 +27,6 @@ public class DataSeeder implements CommandLineRunner {
             admin.setCpf("00000000000");
             admin.setTipo(Role.ADMIN_GERAL);
 
-            // Aqui o SEU próprio sistema gera o hash perfeito para a senha "123"
             admin.setSenha(passwordEncoder.encode("123"));
 
             usuarioService.salvar(admin);

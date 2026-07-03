@@ -31,7 +31,6 @@ public class VagaService {
         return repository.findById(id);
     }
 
-    // RF13 e RF14: feed do estudante (só vagas ABERTAS da universidade dele) com filtros opcionais
     public List<Vaga> buscarFeedEstudante(Long universidadeId, String titulo, Long categoriaId) {
         return repository.buscarFeedEstudante(universidadeId, titulo, categoriaId);
     }
@@ -42,7 +41,6 @@ public class VagaService {
         return repository.save(vaga);
     }
 
-    // RF11: exclusão de vaga. Se a vaga já tem candidatura, não apaga: marca como INATIVA.
     @Transactional
     public void excluir(Vaga vaga) {
         Objects.requireNonNull(vaga.getId());

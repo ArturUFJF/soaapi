@@ -41,7 +41,6 @@ public class CandidaturaService {
         return repository.findByEstudanteId(estudanteId);
     }
 
-    // RF15: aplicação em vaga. Bloqueia se a vaga não ta aberta ou se o estudante já se candidatou nela.
     @Transactional
     public Candidatura salvar(Candidatura candidatura) {
         validar(candidatura);
@@ -67,7 +66,6 @@ public class CandidaturaService {
         repository.delete(candidatura);
     }
 
-    // RF16: retirada de candidatura.
     @Transactional
     public void retirar(Candidatura candidatura) {
         Objects.requireNonNull(candidatura.getId());
@@ -77,7 +75,6 @@ public class CandidaturaService {
         repository.delete(candidatura);
     }
 
-    // RF18: o autor da vaga altera o status da candidatura. Dar uma olhada depois
     @Transactional
     public Candidatura atualizarStatus(Candidatura candidatura, StatusCandidatura novoStatus) {
         Objects.requireNonNull(candidatura.getId());

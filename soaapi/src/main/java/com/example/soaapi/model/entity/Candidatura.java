@@ -24,9 +24,8 @@ public class Candidatura {
     private LocalDateTime dataInscricao;
 
     @Enumerated(EnumType.STRING)
-    private StatusCandidatura statusCandidatura; //enum
-
-    private String curriculo;//mudar tipo
+    private StatusCandidatura statusCandidatura;
+    private String curriculo;
 
     @ManyToOne
     private Estudante estudante;

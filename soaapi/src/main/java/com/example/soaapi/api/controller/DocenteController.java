@@ -42,7 +42,6 @@ public class DocenteController {
     @PostMapping()
     public ResponseEntity post(@RequestBody DocenteDTO dto) {
         try {
-            // Validação de senha
             if (dto.getSenha() == null || dto.getSenha().trim().equals("") ||
                     dto.getSenhaRepeticao() == null || dto.getSenhaRepeticao().trim().equals("")) {
                 return ResponseEntity.badRequest().body("Senha inválida");
@@ -52,7 +51,6 @@ public class DocenteController {
             }
 
             Docente docente = converter(dto);
-            // Salva a senha já criptografada pelo BCrypt
             docente.setSenha(passwordEncoder.encode(dto.getSenha()));
 
             docente = service.salvar(docente);
@@ -71,7 +69,6 @@ public class DocenteController {
             Docente docente = converter(dto);
             docente.setId(id);
 
-            // Regra de atualização de senha igual a do Contratante
             if (dto.getSenha() != null && !dto.getSenha().trim().isEmpty()) {
                 if (!dto.getSenha().equals(dto.getSenhaRepeticao())) {
                     return ResponseEntity.badRequest().body("As senhas não conferem");

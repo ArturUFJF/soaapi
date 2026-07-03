@@ -33,7 +33,6 @@ public class ContratanteService {
         return repository.findByStatusContratante(status);
     }
 
-    // RF04: cadastro de contratante
     @Transactional
     public Contratante salvar(Contratante contratante) {
         validar(contratante);
@@ -43,7 +42,6 @@ public class ContratanteService {
         return repository.save(contratante);
     }
 
-    // RF05: Admin muda o status de uma conta para APROVADO ou REJEITADO
     @Transactional
     public Contratante moderar(Contratante contratante, StatusContratante novoStatus) {
         if (novoStatus != StatusContratante.APROVADO && novoStatus != StatusContratante.REJEITADO) {

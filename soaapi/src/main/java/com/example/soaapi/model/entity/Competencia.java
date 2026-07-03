@@ -12,5 +12,5 @@ public class Competencia {
     private Long id;
 
     @Column(unique = true)
-    private String nome; // Ex: "Java", "Python", "Spring Boot"
+    private String nome;
 }

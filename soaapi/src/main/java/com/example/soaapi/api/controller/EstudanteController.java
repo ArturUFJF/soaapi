@@ -50,7 +50,6 @@ public class EstudanteController {
     @PostMapping()
     public ResponseEntity post(@RequestBody EstudanteDTO dto) {
         try {
-            // Validação de preenchimento das senhas
             if (dto.getSenha() == null || dto.getSenha().trim().equals("") ||
                     dto.getSenhaRepeticao() == null || dto.getSenhaRepeticao().trim().equals("")) {
                 return ResponseEntity.badRequest().body("Senha inválida");
@@ -83,7 +82,6 @@ public class EstudanteController {
         boolean isAdmin = authentication.getAuthorities().stream()
                 .anyMatch(role -> role.getAuthority().equals("ROLE_ADMIN_GERAL"));
 
-        // 1. TRAVA DE AUTORIA: Só o próprio aluno ou o Admin podem alterar os dados
         if (!estudanteBanco.getEmail().equals(emailLogado) && !isAdmin) {
             return new ResponseEntity("Você só pode editar o seu próprio perfil.", HttpStatus.FORBIDDEN);
         }
@@ -92,10 +90,8 @@ public class EstudanteController {
             Estudante estudante = converter(dto);
             estudante.setId(id);
 
-            // 2. PROTEÇÃO DE E-MAIL: Impede que o usuário mude o email e quebre o próprio login
             estudante.setEmail(estudanteBanco.getEmail());
 
-            // 3. CORREÇÃO DO BUG DA SENHA FALTANDO
             if (dto.getSenha() != null && !dto.getSenha().trim().isEmpty()) {
                 if (!dto.getSenha().equals(dto.getSenhaRepeticao())) {
                     return ResponseEntity.badRequest().body("As senhas não conferem");

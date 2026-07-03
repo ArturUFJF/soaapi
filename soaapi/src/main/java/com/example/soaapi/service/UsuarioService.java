@@ -23,7 +23,6 @@ public class UsuarioService implements UserDetailsService {
     private final UsuarioRepository repository;
     private final PasswordEncoder passwordEncoder;
 
-    // Usamos o @Lazy no encoder para evitar um problema de dependência circular no Spring
     public UsuarioService(UsuarioRepository repository, @Lazy PasswordEncoder passwordEncoder) {
         this.repository = repository;
         this.passwordEncoder = passwordEncoder;
@@ -64,7 +63,6 @@ public class UsuarioService implements UserDetailsService {
         }
     }
 
-    // --- MÉTODOS DE SEGURANÇA (SPRING SECURITY) ---
 
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {

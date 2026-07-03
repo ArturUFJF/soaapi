@@ -11,7 +11,6 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class SwaggerConfig {
 
-    // Nome do esquema de segurança que aparece no botão "Authorize" do Swagger
     private static final String SECURITY_SCHEME = "bearerAuth";
 
     @Bean
@@ -21,7 +20,6 @@ public class SwaggerConfig {
                         .title("SOAAPI")
                         .description("API do Sistema de Oferta e Acompanhamento de estágios")
                         .version("1.0"))
-                // Habilita o botão "Authorize" para colar o token JWT
                 .addSecurityItem(new SecurityRequirement().addList(SECURITY_SCHEME))
                 .components(new Components()
                         .addSecuritySchemes(SECURITY_SCHEME, new SecurityScheme()

@@ -9,6 +9,5 @@ import java.util.Optional;
 @Repository
 public interface UniversidadeRepository extends JpaRepository<Universidade, Long> {
 
-    // Usado no RF03 para achar a universidade pelo final do e-mail do aluno/professor
     Optional<Universidade> findByDominio(String dominio);
 }

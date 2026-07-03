@@ -13,10 +13,8 @@ import java.util.List;
 @Repository
 public interface VagaRepository extends JpaRepository<Vaga, Long> {
 
-    // RF12: Busca todas as vagas abertas que já passaram da data limite (usado pelo Cron Job)
     List<Vaga> findByStatusVagaAndDataLimiteBefore(StatusVaga status, LocalDateTime data);
 
-    // RF13 & RF14: O Feed dinâmico do Estudante com filtros avançados
     @Query("SELECT v FROM Vaga v WHERE v.statusVaga = 'ABERTA' AND (" +
             "  (v.id IN (SELECT va.id FROM VagaAcademica va WHERE va.docente.universidade.id = :universidadeId)) OR " +
             "  (v.id IN (SELECT vm.id FROM VagaMercado vm JOIN vm.universidadesAlvo u WHERE u.id = :universidadeId))" +

@@ -35,7 +35,6 @@ public class VagaMercadoController {
 
     @GetMapping()
     public ResponseEntity<Object> get() {
-        // Busca todas as vagas e filtra apenas as que são VagaMercado
         List<Vaga> vagasMercado = service.getVagas().stream()
                 .filter(vaga -> vaga instanceof VagaMercado)
                 .collect(Collectors.toList());
@@ -49,7 +48,6 @@ public class VagaMercadoController {
     public ResponseEntity<Object> get(@PathVariable Long id) {
         Optional<Vaga> vaga = service.getVagaById(id);
 
-        // Verifica se a vaga existe E se ela é do tipo VagaMercado
         if (vaga.isEmpty() || !(vaga.get() instanceof VagaMercado)) {
             return new ResponseEntity<>("Vaga de mercado não encontrada", HttpStatus.NOT_FOUND);
         }
@@ -61,7 +59,6 @@ public class VagaMercadoController {
     public ResponseEntity<Object> post(@RequestBody VagaMercadoDTO dto) {
         try {
             VagaMercado vaga = converter(dto);
-            // O VagaService aceita a VagaMercado por herança e roda a validação base!
             Vaga salva = service.salvar(vaga);
             return new ResponseEntity<>(salva, HttpStatus.CREATED);
         } catch (RegraNegocioException e) {
@@ -86,7 +83,6 @@ public class VagaMercadoController {
         boolean isAdmin = authentication.getAuthorities().stream()
                 .anyMatch(role -> role.getAuthority().equals("ROLE_ADMIN_GERAL"));
 
-        // Bloqueia se não for o dono nem o admin
         if (!vagaBanco.getContratante().getEmail().equals(emailLogado) && !isAdmin) {
             return new ResponseEntity<>("Você só pode editar as suas próprias vagas.", HttpStatus.FORBIDDEN);
         }
@@ -94,7 +90,6 @@ public class VagaMercadoController {
         try {
             VagaMercado vaga = converter(dto);
             vaga.setId(id);
-            // TRAVA DE SEGURANÇA: Mantém o dono original ignorando o que veio no DTO
             vaga.setContratante(vagaBanco.getContratante());
 
             Vaga salva = service.salvar(vaga);

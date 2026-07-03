@@ -22,7 +22,7 @@ import java.util.stream.Collectors;
 public class ContratanteController {
 
     private final ContratanteService service;
-    private final PasswordEncoder passwordEncoder; // Injetado para criptografar a senha!
+    private final PasswordEncoder passwordEncoder;
 
     @GetMapping()
     public ResponseEntity get() {
@@ -42,7 +42,6 @@ public class ContratanteController {
     @PostMapping()
     public ResponseEntity post(@RequestBody ContratanteDTO dto) {
         try {
-            // Validação de senha
             if (dto.getSenha() == null || dto.getSenha().trim().equals("") ||
                     dto.getSenhaRepeticao() == null || dto.getSenhaRepeticao().trim().equals("")) {
                 return ResponseEntity.badRequest().body("Senha inválida");
@@ -52,7 +51,6 @@ public class ContratanteController {
             }
 
             Contratante contratante = converter(dto);
-            // Salva a senha já criptografada pelo BCrypt
             contratante.setSenha(passwordEncoder.encode(dto.getSenha()));
 
             contratante = service.salvar(contratante);
@@ -71,14 +69,12 @@ public class ContratanteController {
             Contratante contratante = converter(dto);
             contratante.setId(id);
 
-            // Se o usuário mandou uma nova senha, criptografa e atualiza
             if (dto.getSenha() != null && !dto.getSenha().trim().isEmpty()) {
                 if (!dto.getSenha().equals(dto.getSenhaRepeticao())) {
                     return ResponseEntity.badRequest().body("As senhas não conferem");
                 }
                 contratante.setSenha(passwordEncoder.encode(dto.getSenha()));
             } else {
-                // Se não mandou, recuperamos a senha antiga do banco para não sobrescrever com nulo
                 Contratante antigo = service.getContratanteById(id).get();
                 contratante.setSenha(antigo.getSenha());
             }

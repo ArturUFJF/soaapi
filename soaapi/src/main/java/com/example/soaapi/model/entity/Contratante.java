@@ -20,15 +20,12 @@ public class Contratante extends Usuario{
     private String cnpj;
     private String descricao;
 
-    // RF04/RF05: status de moderação da conta (nasce PENDENTE)
     @Enumerated(EnumType.STRING)
     private StatusContratante statusContratante;
 
-    // Dados do Recrutador (Exigência de RF04)
     private String cargoRecrutador;
     private String telefoneComercial;
 
-    // Dados de Localização (Mínimo viável para vagas presenciais)
     private String cep;
     private String cidade;
     private String estadoUF;

@@ -32,7 +32,6 @@ public class VagaAcademicaController {
 
     @GetMapping()
     public ResponseEntity<Object> get() {
-        // Busca todas as vagas gerais, mas filtra só as Vagas Acadêmicas
         List<Vaga> vagasAcademicas = service.getVagas().stream()
                 .filter(vaga -> vaga instanceof VagaAcademica)
                 .collect(Collectors.toList());
@@ -46,7 +45,6 @@ public class VagaAcademicaController {
     public ResponseEntity<Object> get(@PathVariable Long id) {
         Optional<Vaga> vaga = service.getVagaById(id);
 
-        // Verifica se a vaga existe E se ela é acadêmica
         if (vaga.isEmpty() || !(vaga.get() instanceof VagaAcademica)) {
             return new ResponseEntity<>("Vaga não encontrada", HttpStatus.NOT_FOUND);
         }
@@ -57,7 +55,6 @@ public class VagaAcademicaController {
     public ResponseEntity<Object> post(@RequestBody VagaAcademicaDTO dto) {
         try {
             VagaAcademica vaga = converter(dto);
-            // Salva usando o service central de Vaga
             Vaga salva = service.salvar(vaga);
             return new ResponseEntity<>(salva, HttpStatus.CREATED);
         } catch (RegraNegocioException e) {
@@ -89,7 +86,6 @@ public class VagaAcademicaController {
         try {
             VagaAcademica vaga = converter(dto);
             vaga.setId(id);
-            // TRAVA DE SEGURANÇA
             vaga.setDocente(vagaBanco.getDocente());
 
             Vaga salva = service.salvar(vaga);
